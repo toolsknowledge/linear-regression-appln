@@ -34,3 +34,121 @@
         > git branch                # know all the branchs
 
         > git config --list         # know the global credentilas
+
+    
+3) add "sub" branches under "dev" branch with the help of "collabrators"
+        branch1
+
+        branch2
+
+    
+    developer1
+    **********
+    > cd Desktop
+    > git clone https://github.com/toolsknowledge/linear-regression-appln.git linear-dev1
+    open linear-dev1 with VSCode
+    > git switch -c branch1 origin/dev
+    add developer1.txt file
+    > git add .
+    > git commit -m "developer1.txt file"
+    > git push -u origin branch1
+
+
+    developer2
+    **********
+    > cd Desktop
+    > git clone https://github.com/toolsknowledge/linear-regression-appln.git linear-dev2
+    open linear-dev2 with VSCode
+    > git switch -c branch2 origin/dev
+    add developer2.txt file
+    > git add .
+    > git commit -m "developer2.txt file"
+    > git push -u origin branch2
+
+
+4) merge branch1 & branch2 in dev branch
+
+5) pull the code from dev branch
+    > git branch
+    > git pull origin dev
+
+6) create Docker image
+        Dockerfile
+
+
+        Docker Commands
+        ***************
+        > docker --version
+        > docker compose version
+
+        build the docker image (Dockerfile)
+        ***********************************
+        > docker build -t linear-regression-api:v1 .    
+        > docker images # show all the available images
+
+        remove the docker image
+        ***********************
+        > docker rmi IMAGE
+
+        create container and run docker image
+        *************************************
+        docker run -d \
+        --name linear-regression-container \
+        -p 8010:8010 \
+        linear-regression-api:v1
+
+        running containers
+        ******************
+        > docker ps -a
+
+        stop container
+        **************
+        > docker stop ID
+
+        delete the container
+        ********************
+        > docker rm ID
+
+        http://127.0.0.1:8010/docs      (test the application with the Docker Desktop)
+
+
+7) push upgraded image to the Docker Hub (https://hub.docker.com/)
+
+        Docker Hub is the cloud account
+        Docker hub used to store the images
+
+        Repo Details
+        ************
+        repository name : linear-regression-api
+        Visibility : public (recomended : private)
+        Short Description : Linear Regression FastAPI Application
+
+        URL: docker.io/excelr/linear-regression-api (excelr - username  
+                                                    linear-regression-api - repo name)
+
+        
+        > docker login
+
+        > docker buildx build \
+  --platform linux/amd64 \
+  --load \
+  -t excelr/linear-regression-api:v1 .
+
+        > docker push excelr/linear-regression-api:v1
+
+
+8) delete Docker Desktop Images(2 images) including container(1 container), and pull upgraded image from Docker Hub and Test it
+
+        > docker ps -a
+        > docker stop CONTAINER ID/CONTAINER NAME
+        > docker rm CONTAINER ID/CONTAINER NAME
+        > docker images
+        > docker rmi IMAGE / ID
+        > docker pull --platform linux/amd64 excelr/linear-regression-api:v1
+        > docker run -d \
+  --name linear-regression-api-test \
+  -p 8010:8010 \
+  excelr/linear-regression-api:v1
+
+    http://127.0.0.1:8010/docs
+
