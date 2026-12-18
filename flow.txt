@@ -152,3 +152,60 @@
 
     http://127.0.0.1:8010/docs
 
+
+9) create two EC2 instances
+        (dev)
+        (prod)
+
+        OS = Ubuntu
+        64-bit x86
+        t3.micro
+        50GB gp3
+
+        1) name of the instance : linear-regression-dev
+
+        2) key & value pair name : linear-regression-dev.pem
+
+        3) add elestic ip address (static ip)
+
+        4) connect to EC2
+
+                > sudo apt update -y # updating packages
+
+                > python3 --version             # (3.14.x)
+
+        5) install Docker in EC2
+                https://docs.docker.com/engine/install/ubuntu/
+
+                Set up Docker's apt repository.
+
+                Install the Docker packages.
+
+                > docker --version # know the docker version
+
+                > docker compose version # know the docker compose version
+
+                > systemctl status docker # know the docker status
+
+                > sudo usermod -aG docker ubuntu
+
+        6) pull docker image from docker hub
+
+                > sudo docker login
+
+                > sudo docker pull excelr/linear-regression-api:v1
+
+                > sudo docker images
+
+                > sudo docker ps
+
+                > sudo docker run -d \
+  --name linear-regression-dev \
+  --restart unless-stopped \
+  -p 8010:8010 \
+  excelr/linear-regression-api:v1
+
+                open below port
+                8010 (inbound rules)
+
+
