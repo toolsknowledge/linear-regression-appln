@@ -210,4 +210,103 @@
 
 
 
+10) Create EC2 and Configure Jenkins Machine
 
+        name : vpro-jenkins-server
+        pem : vpro-jenkins-server.pem
+        Configure Storage : 50GB
+
+11) create "elestic ip" and associate to "vpro-jenkins-server"
+        to run ec2 machine in static ip (fixed ip)
+
+        elestic ip's
+                Allcate Elastic IP address
+
+                Action
+                        Assiciate Elastic IP Address
+
+
+12) Open the below Ports
+        8080 (jenkins)
+        8010 (Docker)
+
+13) Install Java,Git, Jenkins and docker
+
+        > sudo apt update -y                    # update the packages
+        > sudo apt install git -y               # download and install git
+        > git --version                         # know the git version
+                (or)
+          sudo git --version
+
+        > python3 --version                     # know the python version
+                (or)
+          sudo python3 --version
+
+        docker installation
+        *******************
+        https://docs.docker.com/engine/install/ubuntu/
+
+        > docker --version              # know the docker version
+                (or)
+         sudo docker --version
+        
+        > sudo systemctl status docker # know the docker running status 
+                Note : q (quit) the running ternimal
+
+        > sudo systemctl start docker
+        > sudo systemctl stop docker
+        > sudo systemctl restart docker
+
+        jenkins installation
+        ********************
+        https://www.jenkins.io/doc/book/installing/linux/
+
+        sudo apt update
+        sudo apt install fontconfig openjdk-21-jre
+        java -version
+
+        Note : while installing Jenkins choose "Long Term Support release"
+
+        > jenkins --version
+
+        > sudo systemctl status jenkins
+                Note : q(quit) from ternimal
+        
+        > sudo systemctl start jenkins
+        > sudo systemctl stop jenkins
+        > sudo systemctl restart jenkins
+
+14) enable permissions
+        > sudo usermod -aG docker jenkins
+        > sudo usermod -aG docker ubuntu
+        > sudo usermod -aG jenkins ubuntu
+
+        > sudo systemctl restart jenkins
+        > sudo systemctl restart docker
+
+        > sudo systemctl status docker
+        > sudo systemctl status jenkins
+
+        > sudo -u jenkins docker ps (Check permissions enabled / not)
+
+15) know jenkins password
+        sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+                pass : xxxx
+
+        http://54.163.154.111:8080/
+
+        install suggested plugin's
+
+16) Generate Docker Hub Access Token
+        access token : xxxxxx
+        login url : docker login -u excelr
+
+17) Configure Docker access token in Jenkins
+
+        Manage Jenkins (Right Top Corner(Srttings icon)) ---> credentilas (security) ---> system ---> global
+
+        ---> Add credentilas
+
+
+
+       
