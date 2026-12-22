@@ -298,7 +298,7 @@
         install suggested plugin's
 
 16) Generate Docker Hub Access Token
-        access token : REMOVED_DOCKER_TOKEN
+        access token : xxxxx
         login url : docker login -u excelr
 
 17) Configure Docker access token in Jenkins
