@@ -291,14 +291,14 @@
 
 15) know jenkins password
         sudo cat /var/lib/jenkins/secrets/initialAdminPassword
-                pass : xxxx
+                pass : 7e4775c063bf435483abc1a68e034044
 
         http://54.163.154.111:8080/
 
         install suggested plugin's
 
 16) Generate Docker Hub Access Token
-        access token : xxxxxx
+        access token : REMOVED_DOCKER_TOKEN
         login url : docker login -u excelr
 
 17) Configure Docker access token in Jenkins
@@ -306,6 +306,9 @@
         Manage Jenkins (Right Top Corner(Srttings icon)) ---> credentilas (security) ---> system ---> global
 
         ---> Add credentilas
+
+18) create Pipeline code
+        Jenkinsfile
 
 
 
