@@ -3,46 +3,45 @@ pipeline {
     agent any
 
     environment {
-        DOCKERHUB_USERNAME = 'YOUR_DOCKERHUB_USERNAME'
+        DOCKERHUB_USERNAME = 'excelr'
         IMAGE_NAME = 'linear-regression-api'
-        DEV_HOST = 'DEV_PUBLIC_IP'
-        DEV_USER = 'ubuntu'
+        DEV_SERVER = '98.87.222.42'
         DEV_CONTAINER = 'linear-regression-dev'
-        APP_PORT = '8000'
+        DEV_CREDENTIALS = 'dev-ec2-ssh'
     }
 
     stages {
 
-        // 1. Checkout Source Code
-        stage('Checkout') {
+        stage('Checkout GitHub') {
             steps {
                 checkout scm
-            }
-        }
-
-        // 2. Python Syntax Validation
-        stage('Python Syntax Check') {
-            steps {
-                sh 'python3 -m py_compile linear.py'
-            }
-        }
-
-        // 3. Build Docker Image
-        stage('Build Docker Image') {
-            steps {
                 script {
-                    env.IMAGE_TAG = env.GIT_COMMIT.take(7)
-
-                    sh """
-                        sudo docker build \
-                        -t ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG} .
-                    """
+                    env.IMAGE_TAG = sh(
+                        script: 'git rev-parse --short HEAD',
+                        returnStdout: true
+                    ).trim()
                 }
             }
         }
 
-        // 4. Docker Hub Login
-        stage('Docker Hub Login') {
+        stage('Python Syntax Check') {
+            steps {
+                sh 'python3 -m py_compile linear.py'
+                echo 'Python syntax check completed'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh """
+                    docker build \
+                    -t ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG} \
+                    -t ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:dev .
+                """
+            }
+        }
+
+        stage('Docker Hub Login and Push') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -52,72 +51,54 @@ pipeline {
                     )
                 ]) {
                     sh '''
-                        echo "$DOCKER_TOKEN" | sudo docker login \
-                        -u "$DOCKER_USER" \
-                        --password-stdin
+                        echo "$DOCKER_TOKEN" | docker login \
+                        -u "$DOCKER_USER" --password-stdin
+
+                        docker push "$DOCKER_USER/linear-regression-api:$IMAGE_TAG"
+                        docker push "$DOCKER_USER/linear-regression-api:dev"
+
+                        docker logout
                     '''
                 }
             }
         }
 
-        // 5. Push Image to Docker Hub
-        stage('Push Docker Image') {
-            steps {
-                sh """
-                    sudo docker push \
-                    ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}
-                """
-            }
-        }
-
-        // 6. Deploy to DEV EC2
         stage('Deploy to DEV EC2') {
             steps {
-                sshagent(credentials: ['dev-ec2-ssh']) {
-
-                    // Pull latest image
+                sshagent(credentials: [DEV_CREDENTIALS]) {
                     sh """
                         ssh -o StrictHostKeyChecking=no \
-                        ${DEV_USER}@${DEV_HOST} \
-                        'sudo docker pull ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}'
+                        ubuntu@${DEV_SERVER} \
+                        'sudo docker pull ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG} &&
+                         sudo docker rm -f ${DEV_CONTAINER} || true'
                     """
 
-                    // Stop and remove old container
                     sh """
                         ssh -o StrictHostKeyChecking=no \
-                        ${DEV_USER}@${DEV_HOST} \
-                        'sudo docker rm -f ${DEV_CONTAINER} || true'
-                    """
-
-                    // Start new container
-                    sh """
-                        ssh -o StrictHostKeyChecking=no \
-                        ${DEV_USER}@${DEV_HOST} \
+                        ubuntu@${DEV_SERVER} \
                         'sudo docker run -d \
-                        --name ${DEV_CONTAINER} \
-                        -p ${APP_PORT}:${APP_PORT} \
-                        --restart unless-stopped \
-                        ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}'
+                         --name ${DEV_CONTAINER} \
+                         -p 8000:8000 \
+                         --restart unless-stopped \
+                         ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}'
                     """
                 }
             }
         }
     }
 
-
     post {
-
         success {
-            echo 'CI/CD Pipeline Completed Successfully!'
-            echo 'Docker image pushed and deployed to DEV EC2.'
+            echo 'CI/CD Pipeline SUCCESS!'
+            echo 'Docker image pushed and DEV deployment completed.'
         }
 
         failure {
-            echo 'Pipeline Failed. Check Jenkins Console Output.'
+            echo 'CI/CD Pipeline FAILED. Check Console Output.'
         }
 
         always {
-            sh 'sudo docker logout || true'
+            sh 'docker logout || true'
         }
     }
 }
