@@ -93,11 +93,15 @@ pipeline {
             }
         }
 
-        stage('DEV Testing') {
+        stage('Automated API Testing') {
             steps {
-                echo 'DEV deployment completed. Please validate the application before approving PROD.'
-                input message: 'Is the application working correctly in DEV? Deploy to PROD?',
-                      ok: 'Approve PROD Deployment'
+                sh '''
+                    python3 -m venv test-venv
+                    test-venv/bin/pip install pytest httpx
+
+                    BASE_URL=http://98.87.222.42:8010 \
+                    test-venv/bin/pytest -v test_api.py
+                '''
             }
         }
 
