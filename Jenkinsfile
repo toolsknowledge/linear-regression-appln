@@ -123,7 +123,6 @@ pipeline {
                 }
             }
         }
-    }
     stage('PROD Smoke Testing') {
         steps {
             sh '''
@@ -136,6 +135,8 @@ pipeline {
             '''
         }
     }
+    }
+    
 
     post {
         success {
