@@ -5,6 +5,8 @@ pipeline {
     environment {
         DOCKERHUB_USERNAME = 'excelr'
         IMAGE_NAME = 'linear-regression-api'
+        IMAGE_TAG = 'dev'
+
         DEV_SERVER = '98.87.222.42'
         DEV_CONTAINER = 'linear-regression-dev'
         DEV_CREDENTIALS = 'dev-ec2-ssh'
@@ -15,12 +17,7 @@ pipeline {
         stage('Checkout GitHub') {
             steps {
                 checkout scm
-                script {
-                    env.IMAGE_TAG = sh(
-                        script: 'git rev-parse --short HEAD',
-                        returnStdout: true
-                    ).trim()
-                }
+                echo 'GitHub source code checked out successfully'
             }
         }
 
@@ -35,9 +32,9 @@ pipeline {
             steps {
                 sh """
                     docker build \
-                    -t ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG} \
-                    -t ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:dev .
+                    -t ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG} .
                 """
+                echo 'Docker image built successfully'
             }
         }
 
@@ -51,10 +48,11 @@ pipeline {
                     )
                 ]) {
                     sh '''
+                        set -e
+
                         echo "$DOCKER_TOKEN" | docker login \
                         -u "$DOCKER_USER" --password-stdin
 
-                        docker push "$DOCKER_USER/linear-regression-api:$IMAGE_TAG"
                         docker push "$DOCKER_USER/linear-regression-api:dev"
 
                         docker logout
@@ -66,22 +64,22 @@ pipeline {
         stage('Deploy to DEV EC2') {
             steps {
                 sshagent(credentials: [DEV_CREDENTIALS]) {
-                    sh """
-                        ssh -o StrictHostKeyChecking=no \
-                        ubuntu@${DEV_SERVER} \
-                        'sudo docker pull ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG} &&
-                         sudo docker rm -f ${DEV_CONTAINER} || true'
-                    """
 
                     sh """
+                        set -e
+
                         ssh -o StrictHostKeyChecking=no \
                         ubuntu@${DEV_SERVER} \
-                        'sudo docker run -d \
+                        "sudo docker pull ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:dev &&
+                         (sudo docker rm -f ${DEV_CONTAINER} || true) &&
+                         sudo docker run -d \
                          --name ${DEV_CONTAINER} \
-                         -p 8000:8000 \
+                         -p 8010:8010 \
                          --restart unless-stopped \
-                         ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}'
+                         ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:dev"
                     """
+
+                    echo 'DEV EC2 deployment completed successfully'
                 }
             }
         }
@@ -90,7 +88,7 @@ pipeline {
     post {
         success {
             echo 'CI/CD Pipeline SUCCESS!'
-            echo 'Docker image pushed and DEV deployment completed.'
+            echo 'Latest Docker image pushed and DEV deployment completed.'
         }
 
         failure {
