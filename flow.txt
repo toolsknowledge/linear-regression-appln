@@ -307,9 +307,24 @@
 
         ---> Add credentilas
 
-18) create Pipeline code
-        Jenkinsfile
+18) add pem file credentilas in Jenkins
+        > ssh-keygen -p -m PEM -f ~/Downloads/linear-regression-dev-env.pem
+        > pbcopy < ~/Downloads/linear-regression-dev-env.pem
 
+        ssh private key
+        username : ubuntu
+        ID : dev-ec2-ssh & prod-ec2-ssh
+
+
+
+19) create Pipeline code
+        Jenkinsfile
+                Pipeline Details : linear-regression-cicd
+                github repo : https://github.com/toolsknowledge/linear-regression-appln.git
+                branch : dev
+                build Pipeline 
+
+                http://98.87.222.42:8010/docs
 
 
        

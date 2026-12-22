@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()
+    }
+
     environment {
         DOCKERHUB_USERNAME = 'excelr'
         IMAGE_NAME = 'linear-regression-api'
@@ -10,6 +14,10 @@ pipeline {
         DEV_SERVER = '98.87.222.42'
         DEV_CONTAINER = 'linear-regression-dev'
         DEV_CREDENTIALS = 'dev-ec2-ssh'
+
+        PROD_SERVER = '184.196.108.10'
+        PROD_CONTAINER = 'linear-regression-prod'
+        PROD_CREDENTIALS = 'prod-ec2-ssh'
     }
 
     stages {
@@ -17,14 +25,12 @@ pipeline {
         stage('Checkout GitHub') {
             steps {
                 checkout scm
-                echo 'GitHub source code checked out successfully'
             }
         }
 
         stage('Python Syntax Check') {
             steps {
                 sh 'python3 -m py_compile linear.py'
-                echo 'Python syntax check completed'
             }
         }
 
@@ -34,7 +40,6 @@ pipeline {
                     docker build \
                     -t ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG} .
                 """
-                echo 'Docker image built successfully'
             }
         }
 
@@ -58,28 +63,58 @@ pipeline {
                         docker logout
                     '''
                 }
+
+                script {
+                    env.IMAGE_DIGEST = sh(
+                        script: "docker inspect --format='{{index .RepoDigests 0}}' ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}",
+                        returnStdout: true
+                    ).trim()
+                }
+
+                echo "Pushed image digest: ${IMAGE_DIGEST}"
             }
         }
 
         stage('Deploy to DEV EC2') {
             steps {
                 sshagent(credentials: [DEV_CREDENTIALS]) {
-
                     sh """
-                        set -e
-
                         ssh -o StrictHostKeyChecking=no \
                         ubuntu@${DEV_SERVER} \
-                        "sudo docker pull ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:dev &&
+                        'sudo docker pull ${IMAGE_DIGEST} &&
                          (sudo docker rm -f ${DEV_CONTAINER} || true) &&
                          sudo docker run -d \
                          --name ${DEV_CONTAINER} \
                          -p 8010:8010 \
                          --restart unless-stopped \
-                         ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:dev"
+                         ${IMAGE_DIGEST}'
                     """
+                }
+            }
+        }
 
-                    echo 'DEV EC2 deployment completed successfully'
+        stage('DEV Testing') {
+            steps {
+                echo 'DEV deployment completed. Please validate the application before approving PROD.'
+                input message: 'Is the application working correctly in DEV? Deploy to PROD?',
+                      ok: 'Approve PROD Deployment'
+            }
+        }
+
+        stage('Deploy to PROD EC2') {
+            steps {
+                sshagent(credentials: [PROD_CREDENTIALS]) {
+                    sh """
+                        ssh -o StrictHostKeyChecking=no \
+                        ubuntu@${PROD_SERVER} \
+                        'sudo docker pull ${IMAGE_DIGEST} &&
+                         (sudo docker rm -f ${PROD_CONTAINER} || true) &&
+                         sudo docker run -d \
+                         --name ${PROD_CONTAINER} \
+                         -p 8010:8010 \
+                         --restart unless-stopped \
+                         ${IMAGE_DIGEST}'
+                    """
                 }
             }
         }
@@ -87,12 +122,11 @@ pipeline {
 
     post {
         success {
-            echo 'CI/CD Pipeline SUCCESS!'
-            echo 'Latest Docker image pushed and DEV deployment completed.'
+            echo 'CI/CD SUCCESS: DEV and PROD deployment completed.'
         }
 
         failure {
-            echo 'CI/CD Pipeline FAILED. Check Console Output.'
+            echo 'CI/CD FAILED. Check Console Output.'
         }
 
         always {
