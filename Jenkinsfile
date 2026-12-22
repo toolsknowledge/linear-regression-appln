@@ -124,6 +124,18 @@ pipeline {
             }
         }
     }
+    stage('PROD Smoke Testing') {
+        steps {
+            sh '''
+                docker run --rm \
+                    -e BASE_URL=http://184.196.108.10:8010 \
+                    -v "$WORKSPACE:/tests" \
+                    -w /tests \
+                    python:3.12.7-slim \
+                    sh -c "pip install --no-cache-dir pytest httpx && pytest -v test_api.py"
+            '''
+        }
+    }
 
     post {
         success {
