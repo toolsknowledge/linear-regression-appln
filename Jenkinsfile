@@ -96,11 +96,12 @@ pipeline {
         stage('Automated API Testing') {
             steps {
                 sh '''
-                    python3 -m venv test-venv
-                    test-venv/bin/pip install pytest httpx
-
-                    BASE_URL=http://98.87.222.42:8010 \
-                    test-venv/bin/pytest -v test_api.py
+                    docker run --rm \
+                        -e BASE_URL=http://98.87.222.42:8010 \
+                        -v "$WORKSPACE:/tests" \
+                        -w /tests \
+                        python:3.12.7-slim \
+                        sh -c "pip install --no-cache-dir pytest httpx && pytest -v test_api.py"
                 '''
             }
         }
