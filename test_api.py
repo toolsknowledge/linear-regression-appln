@@ -9,7 +9,7 @@ BASE_URL = os.getenv(
 )
 
 
-def test_home_api():
+def test_home_api():                                    # http://127.0.0.1:8010/
     response = httpx.get(f"{BASE_URL}/")
 
     assert response.status_code == 200

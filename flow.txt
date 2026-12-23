@@ -301,19 +301,75 @@
         access token : xxxxx
         login url : docker login -u excelr
 
-17) Configure Docker access token in Jenkins
+17) Configure Docker,dev server and Prod Server in Jenkins 
 
         Manage Jenkins (Right Top Corner(Srttings icon)) ---> credentilas (security) ---> system ---> global
 
         ---> Add credentilas
 
-18) add pem file credentilas in Jenkins
+        Docker
+        ******
+        Add Username & password
+
+        username : excelr
+        password: access token
+        ID: dockerhub-credentilas
+
+        Dev Server & Prod Server
+        ************************
+        Copy pem file signature
+
         > ssh-keygen -p -m PEM -f ~/Downloads/linear-regression-dev-env.pem
         > pbcopy < ~/Downloads/linear-regression-dev-env.pem
 
-        ssh private key
+        Add credentilas
+        
+        SSH Username with private key
+
         username : ubuntu
-        ID : dev-ec2-ssh & prod-ec2-ssh
+        ID : dev-ec2-ssh , prod-ec2-ssh
+        Description: dev server link with jenkins , prod server link with jenkins
+        private key : enter directly
+
+
+
+
+18) install SSH plugin in Jenkins
+        Manage Jenkins --- plugins --- available plugin --- SSH --- Install --- Restart
+      
+
+
+19) create unit test cases for linearregression
+        test_api.py
+                test_home_api()
+                        used to test the base URL : # http://127.0.0.1:8010/
+                test_model_info()
+                        used to test the base URL : # http://127.0.0.1:8010/model-info
+                --
+                --
+                contains 4 unit test cases (python)
+
+20) create Pipeline Script
+        Jenkinsfile
+                (Checkout -- Syntax -- Docker Image -- Login & Push to Docker Hub --
+                Deploy to Dev EC2 -- Run unit test cases -- manager approval --
+                Deploy to Prod EC2 -- Smoke Test Cases)
+
+
+21) prepare pipeline
+        New Item 
+                Pipeline name : linear-regression-cicd
+                github hook for SCM Pooling (check)
+                github SCM Pooling(dropdown)
+                Git
+                Repo : URL
+                branch: dev
+
+                Apply
+                Save
+
+22) Configure Auto Trigger
+
 
 
 
