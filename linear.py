@@ -57,9 +57,7 @@ class PredictionInput(BaseModel):
 def home():
     return {"message":"welcome to fastapi with linear regression"}
 
-@app.get("/test")
-def test():
-    return {"message":"test message"}
+
 
 
 @app.get("/model-info")
