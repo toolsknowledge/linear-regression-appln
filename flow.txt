@@ -332,14 +332,12 @@
         private key : enter directly
 
 
-
-
 18) install SSH plugin in Jenkins
         Manage Jenkins --- plugins --- available plugin --- SSH --- Install --- Restart
       
 
 
-19) create unit test cases for linearregression
+19) create "unit test cases" for linearregression
         test_api.py
                 test_home_api()
                         used to test the base URL : # http://127.0.0.1:8010/
