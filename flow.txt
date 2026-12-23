@@ -369,26 +369,14 @@
                 Save
 
 22) Configure Auto Trigger
+        http://54.163.154.111:8080/github-webhook/
+
+        https://github.com/toolsknowledge/linear-regression-appln/settings/hooks/728699603?tab=deliveries
+
+
+23) for prod server add the monitoring tools
+        Graphana
+        Promotheus
 
 
 
-
-19) create Pipeline code
-        Jenkinsfile
-                Pipeline Details : linear-regression-cicd
-                github repo : https://github.com/toolsknowledge/linear-regression-appln.git
-                branch : dev
-                build Pipeline 
-
-                http://98.87.222.42:8010/docs
-
-
-20) create and run test cases
-        appln
-             test_api.py
-
-        > uvicorn linear:app --host 0.0.0.0 --port 8010
-        > pytest -v test_api.py
-
-
-       
